@@ -1,0 +1,13 @@
+metals:
+  target: snowflake
+  outputs:
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: METALS_SVC
+      private_key_path: "{{ env_var('HOME') }}/.snowflake/metals_key.p8"
+      role: METALS_TRANSFORMER
+      warehouse: METALS_WH
+      database: METALS
+      schema: SILVER
+      threads: 4

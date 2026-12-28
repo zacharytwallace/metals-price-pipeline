@@ -1,0 +1,32 @@
+version: 2
+
+sources:
+  - name: bronze
+    database: METALS
+    schema: BRONZE
+    tables:
+      - name: prices
+
+models:
+  - name: silver_prices
+    columns:
+      - name: price_date
+        data_tests: [not_null]
+      - name: metal
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [gold, silver]
+      - name: close_usd
+        data_tests: [not_null]
+  - name: gold_daily_metals
+    columns:
+      - name: price_date
+        data_tests: [not_null, unique]
+      - name: gold_usd
+        data_tests: [not_null]
+      - name: silver_usd
+        data_tests: [not_null]
+      - name: gold_silver_ratio
+        data_tests: [not_null]

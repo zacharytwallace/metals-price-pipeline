@@ -1,0 +1,11 @@
+name: metals
+version: "1.0"
+profile: metals
+models:
+  metals:
+    silver:
+      +schema: silver
+      +materialized: view
+    gold:
+      +schema: gold
+      +materialized: table

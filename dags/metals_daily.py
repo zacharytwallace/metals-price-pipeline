@@ -14,7 +14,7 @@ with DAG(
     catchup=False,
     default_args={"retries": 2, "retry_delay": timedelta(minutes=5)},
 ):
-    BashOperator(
+    load_bronze = BashOperator(
         task_id="load_bronze",
         cwd=str(PROJECT),
         bash_command=(
@@ -23,3 +23,14 @@ with DAG(
             "{{ macros.ds_add(dag_run.run_after | ds, 1) }}"
         ),
     )
+
+    dbt_build = BashOperator(
+        task_id="dbt_build",
+        cwd=str(PROJECT),
+        bash_command=(
+            "set -a; source .env; set +a; "
+            ".venv/bin/dbt build --project-dir dbt --profiles-dir dbt"
+        ),
+    )
+
+    load_bronze >> dbt_build

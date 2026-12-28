@@ -46,6 +46,15 @@ I kept it in bronze, since that layer should match what the source sent. Silver 
 
 `dbt build` runs 11 tests. They check for missing values, unexpected metals, duplicate rows, and days with only one metal. The last one is set to warn, and it currently flags that Thanksgiving row.
 
+## What's in here
+
+| Folder | Contents |
+|---|---|
+| `src/` | Python that fetches prices and loads them |
+| `dags/` | The Airflow job |
+| `dbt/` | Silver and gold models, plus tests |
+| `snowflake/` | Setup script for the warehouse, table, roles and user |
+
 ## Run it yourself
 
 You need Python 3.13 and a Snowflake account.
@@ -59,7 +68,7 @@ You need Python 3.13 and a Snowflake account.
    openssl rsa -in metals_key.p8 -pubout -out metals_key.pub
    ```
 
-2. Put your public key in `setup.sql` and run it in Snowflake.
+2. Put your public key in `snowflake/setup.sql` and run it in Snowflake.
 
 3. Install and configure:
 
@@ -72,7 +81,7 @@ You need Python 3.13 and a Snowflake account.
 4. Load prices and build the tables:
 
    ```bash
-   python load_bronze.py 2021-01-01 2026-12-28
+   python src/load_bronze.py 2021-01-01 2026-12-28
    set -a; source .env; set +a
    dbt build --project-dir dbt --profiles-dir dbt
    ```

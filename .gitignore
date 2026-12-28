@@ -1,4 +1,16 @@
-.venv/
+# Secrets
 .env
 *.p8
+
+# Python
+.venv/
 __pycache__/
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+logs/
+
+# macOS
+.DS_Store

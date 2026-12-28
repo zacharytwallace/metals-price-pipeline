@@ -1,12 +1,15 @@
+"""Load gold and silver prices into Snowflake. Safe to run again for any dates."""
+
+import argparse
 import json
 import os
-import sys
 
 import snowflake.connector
 from dotenv import load_dotenv
 
 from fetch_prices import fetch_prices
 
+# Update a price that is already there, or add it if it is new.
 MERGE_SQL = """
 MERGE INTO METALS.BRONZE.PRICES AS t
 USING (
@@ -42,4 +45,8 @@ def load(start, end):
 
 
 if __name__ == "__main__":
-    load(sys.argv[1], sys.argv[2])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("start", help="first date to load, as YYYY-MM-DD")
+    parser.add_argument("end", help="day after the last date to load, as YYYY-MM-DD")
+    args = parser.parse_args()
+    load(args.start, args.end)

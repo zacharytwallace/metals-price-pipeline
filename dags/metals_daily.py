@@ -1,3 +1,5 @@
+"""Load new prices, then rebuild and test the dbt tables, every weekday at 6 PM Eastern."""
+
 from datetime import timedelta
 from pathlib import Path
 
@@ -14,11 +16,12 @@ with DAG(
     catchup=False,
     default_args={"retries": 2, "retry_delay": timedelta(minutes=5)},
 ):
+    # Reload the last 7 days so a missed run or a corrected price fixes itself.
     load_bronze = BashOperator(
         task_id="load_bronze",
         cwd=str(PROJECT),
         bash_command=(
-            ".venv/bin/python load_bronze.py "
+            ".venv/bin/python src/load_bronze.py "
             "{{ macros.ds_add(dag_run.run_after | ds, -7) }} "
             "{{ macros.ds_add(dag_run.run_after | ds, 1) }}"
         ),

@@ -1,0 +1,25 @@
+from datetime import timedelta
+from pathlib import Path
+
+import pendulum
+from airflow.providers.standard.operators.bash import BashOperator
+from airflow.sdk import DAG
+
+PROJECT = Path(__file__).resolve().parent.parent
+
+with DAG(
+    dag_id="metals_daily",
+    schedule="0 18 * * 1-5",
+    start_date=pendulum.datetime(2026, 12, 28, tz="America/New_York"),
+    catchup=False,
+    default_args={"retries": 2, "retry_delay": timedelta(minutes=5)},
+):
+    BashOperator(
+        task_id="load_bronze",
+        cwd=str(PROJECT),
+        bash_command=(
+            ".venv/bin/python load_bronze.py "
+            "{{ macros.ds_add(dag_run.run_after | ds, -7) }} "
+            "{{ macros.ds_add(dag_run.run_after | ds, 1) }}"
+        ),
+    )
